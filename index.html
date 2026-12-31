@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Organizador personal: rutinas, tareas, metas con fecha límite, inventario y notas. Hecho con HTML, CSS y JavaScript.">
+  <meta name="theme-color" content="#2f5fe0">
+  <title>Organizador | Rutinas, tareas y metas</title>
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Aplica el tema guardado antes de pintar la página (evita un parpadeo blanco en modo oscuro) -->
+  <script>
+    (function () {
+      var tema = null;
+      try { tema = localStorage.getItem('organizador-tema'); } catch (e) {}
+      if (!tema) {
+        tema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+      }
+      document.documentElement.setAttribute('data-tema', tema);
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ===================== ENCABEZADO ===================== -->
+  <header class="encabezado">
+    <a class="marca" href="#inicio" aria-label="Ir al inicio">
+      <span class="marca-logo" aria-hidden="true">✓</span>
+      <span>Organizador</span>
+    </a>
+    <div class="encabezado-acciones">
+      <button class="boton-icono" id="boton-tema" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar tema">🌙</button>
+      <a class="boton-icono" href="#ajustes" aria-label="Ajustes" title="Ajustes">⚙️</a>
+    </div>
+  </header>
+
+  <div class="contenedor">
+
+    <!-- ===================== MENÚ (lateral en PC, abajo en celular) ===================== -->
+    <nav class="menu" aria-label="Secciones">
+      <a class="menu-enlace" href="#inicio" data-vista="inicio"><span class="menu-icono" aria-hidden="true">🏠</span><span>Inicio</span></a>
+      <a class="menu-enlace" href="#rutinas" data-vista="rutinas"><span class="menu-icono" aria-hidden="true">🔁</span><span>Rutinas</span></a>
+      <a class="menu-enlace" href="#tareas" data-vista="tareas"><span class="menu-icono" aria-hidden="true">📋</span><span>Tareas</span></a>
+      <a class="menu-enlace" href="#metas" data-vista="metas"><span class="menu-icono" aria-hidden="true">🎯</span><span>Metas</span></a>
+      <a class="menu-enlace" href="#inventario" data-vista="inventario"><span class="menu-icono" aria-hidden="true">📦</span><span>Inventario</span></a>
+      <a class="menu-enlace" href="#notas" data-vista="notas"><span class="menu-icono" aria-hidden="true">📝</span><span>Notas</span></a>
+      <a class="menu-enlace solo-pc" href="#ajustes" data-vista="ajustes"><span class="menu-icono" aria-hidden="true">⚙️</span><span>Ajustes</span></a>
+    </nav>
+
+    <main class="principal">
+
+      <!-- ===================== INICIO ===================== -->
+      <section class="vista" id="vista-inicio" data-vista="inicio">
+        <div class="vista-cabecera">
+          <div>
+            <h1 id="saludo">Hola</h1>
+            <p class="subtitulo" id="fecha-hoy"></p>
+          </div>
+        </div>
+
+        <div class="resumen" id="resumen"></div>
+
+        <div class="paneles">
+          <article class="panel">
+            <div class="panel-cabecera">
+              <h2>Rutinas de hoy</h2>
+              <a href="#rutinas" class="enlace-suave">Ver todas</a>
+            </div>
+            <ul class="lista" id="inicio-rutinas"></ul>
+          </article>
+
+          <article class="panel">
+            <div class="panel-cabecera">
+              <h2>Tareas para hoy</h2>
+              <a href="#tareas" class="enlace-suave">Ver todas</a>
+            </div>
+            <ul class="lista" id="inicio-tareas"></ul>
+          </article>
+
+          <article class="panel">
+            <div class="panel-cabecera">
+              <h2>Metas más cercanas</h2>
+              <a href="#metas" class="enlace-suave">Ver todas</a>
+            </div>
+            <div id="inicio-metas"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-cabecera">
+              <h2>Por acabarse</h2>
+              <a href="#inventario" class="enlace-suave">Ver inventario</a>
+            </div>
+            <ul class="lista" id="inicio-inventario"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================== RUTINAS ===================== -->
+      <section class="vista" id="vista-rutinas" data-vista="rutinas" hidden>
+        <div class="vista-cabecera">
+          <div>
+            <h1>Rutinas</h1>
+            <p class="subtitulo">Hábitos que repites cada día o algunos días de la semana.</p>
+          </div>
+          <button class="boton boton-principal" type="button" data-accion="nuevo" data-tipo="rutina">+ Nueva rutina</button>
+        </div>
+        <ul class="lista lista-tarjetas" id="lista-rutinas"></ul>
+      </section>
+
+      <!-- ===================== TAREAS ===================== -->
+      <section class="vista" id="vista-tareas" data-vista="tareas" hidden>
+        <div class="vista-cabecera">
+          <div>
+            <h1>Tareas</h1>
+            <p class="subtitulo">Cosas por hacer, agrupadas por proyecto.</p>
+          </div>
+          <button class="boton boton-principal" type="button" data-accion="nuevo" data-tipo="tarea">+ Nueva tarea</button>
+        </div>
+        <div class="filtros">
+          <label>Proyecto
+            <select id="filtro-proyecto"></select>
+          </label>
+          <label>Mostrar
+            <select id="filtro-estado">
+              <option value="pendientes">Pendientes</option>
+              <option value="hechas">Hechas</option>
+              <option value="todas">Todas</option>
+            </select>
+          </label>
+        </div>
+        <ul class="lista lista-tarjetas" id="lista-tareas"></ul>
+      </section>
+
+      <!-- ===================== METAS ===================== -->
+      <section class="vista" id="vista-metas" data-vista="metas" hidden>
+        <div class="vista-cabecera">
+          <div>
+            <h1>Metas</h1>
+            <p class="subtitulo">Ponle fecha a lo que quieres lograr y mide tu avance.</p>
+          </div>
+          <button class="boton boton-principal" type="button" data-accion="nuevo" data-tipo="meta">+ Nueva meta</button>
+        </div>
+        <div class="rejilla" id="lista-metas"></div>
+      </section>
+
+      <!-- ===================== INVENTARIO ===================== -->
+      <section class="vista" id="vista-inventario" data-vista="inventario" hidden>
+        <div class="vista-cabecera">
+          <div>
+            <h1>Inventario</h1>
+            <p class="subtitulo">Lo que tienes en casa y cuánto te queda.</p>
+          </div>
+          <button class="boton boton-principal" type="button" data-accion="nuevo" data-tipo="articulo">+ Nuevo artículo</button>
+        </div>
+        <div class="filtros">
+          <label class="filtro-ancho">Buscar
+            <input type="search" id="buscar-inventario" placeholder="Ej.: arroz">
+          </label>
+        </div>
+        <ul class="lista lista-tarjetas" id="lista-inventario"></ul>
+      </section>
+
+      <!-- ===================== NOTAS ===================== -->
+      <section class="vista" id="vista-notas" data-vista="notas" hidden>
+        <div class="vista-cabecera">
+          <div>
+            <h1>Notas</h1>
+            <p class="subtitulo">Ideas, apuntes y cosas para no olvidar.</p>
+          </div>
+          <button class="boton boton-principal" type="button" data-accion="nuevo" data-tipo="nota">+ Nueva nota</button>
+        </div>
+        <div class="filtros">
+          <label class="filtro-ancho">Buscar
+            <input type="search" id="buscar-notas" placeholder="Busca en títulos y textos">
+          </label>
+        </div>
+        <div class="rejilla" id="lista-notas"></div>
+      </section>
+
+      <!-- ===================== AJUSTES ===================== -->
+      <section class="vista" id="vista-ajustes" data-vista="ajustes" hidden>
+        <div class="vista-cabecera">
+          <div>
+            <h1>Ajustes</h1>
+            <p class="subtitulo">Tus datos se guardan solo en este navegador.</p>
+          </div>
+        </div>
+
+        <div class="paneles">
+          <article class="panel">
+            <h2>Copia de seguridad</h2>
+            <p class="texto-suave">Descarga tus datos en un archivo JSON para guardarlos o pasarlos a otro dispositivo.</p>
+            <div class="botones">
+              <button class="boton boton-principal" type="button" id="boton-exportar">Exportar datos</button>
+              <label class="boton" for="archivo-importar">Importar datos</label>
+              <input type="file" id="archivo-importar" accept=".json,application/json" hidden>
+            </div>
+          </article>
+
+          <article class="panel">
+            <h2>Empezar de nuevo</h2>
+            <p class="texto-suave">Carga datos de ejemplo para ver cómo funciona, o borra todo para empezar con la app vacía.</p>
+            <div class="botones">
+              <button class="boton" type="button" id="boton-ejemplo">Cargar ejemplo</button>
+              <button class="boton boton-peligro" type="button" id="boton-borrar-todo">Borrar todo</button>
+            </div>
+          </article>
+
+          <article class="panel">
+            <h2>Acerca de</h2>
+            <p class="texto-suave">Organizador personal hecho con HTML, CSS y JavaScript, sin librerías. Por Jose Rodríguez.</p>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================== VENTANA PARA AGREGAR O EDITAR ===================== -->
+  <dialog class="modal" id="modal" aria-labelledby="modal-titulo">
+    <form id="modal-form" novalidate>
+      <div class="modal-cabecera">
+        <h2 id="modal-titulo">Nuevo</h2>
+        <button class="boton-icono" type="button" data-accion="cerrar-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-cuerpo" id="modal-campos"></div>
+      <p class="error-form" id="modal-error" role="alert"></p>
+      <div class="modal-pie">
+        <button class="boton" type="button" data-accion="cerrar-modal">Cancelar</button>
+        <button class="boton boton-principal" type="submit">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===================== VENTANA DE CONFIRMACIÓN ===================== -->
+  <!-- Reemplaza a confirm() del navegador: se ve igual en todos los dispositivos -->
+  <dialog class="modal modal-chico" id="confirmar" aria-labelledby="confirmar-texto">
+    <p class="confirmar-texto" id="confirmar-texto"></p>
+    <div class="modal-pie">
+      <button class="boton" type="button" id="confirmar-no">Cancelar</button>
+      <button class="boton boton-principal" type="button" id="confirmar-si">Sí, continuar</button>
+    </div>
+  </dialog>
+
+  <!-- Avisos cortos (por ejemplo "Tarea guardada") -->
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="sin-js">Esta app necesita JavaScript activado para funcionar.</p>
+  </noscript>
+
+  <script src="app.js"></script>
+</body>
+</html>
